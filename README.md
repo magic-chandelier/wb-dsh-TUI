@@ -45,7 +45,7 @@
 从 GitHub 下载仓库 ZIP 并解压，或克隆仓库：
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USER/YOUR_REPOSITORY.git
+git clone https://github.com/magic-chandelier/wb-dsh-TUI.git
 cd <REPOSITORY>
 bash install.sh --user
 ```
@@ -146,7 +146,7 @@ DSH、dsh-TUI、pnpm 及其传递依赖是独立第三方软件，不受 Workben
 
 ## English
 
-### Overview
+###概述
 
 `dsh-TUI for Workbench` integrates upstream dsh-TUI as a standalone Workbench **Applications** entry. Users can open the full-screen TUI with the mouse. It runs through Workbench's existing terminal and TTY hand-off and returns to Workbench when the child process exits.
 
@@ -164,7 +164,7 @@ This is an integration adapter, not a fork of dsh-TUI. It does not patch or repl
 ### Install
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USER/YOUR_REPOSITORY.git
+git clone https://github.com/magic-chandelier/wb-dsh-TUI.git
 cd <REPOSITORY>
 bash install.sh --user
 ```
