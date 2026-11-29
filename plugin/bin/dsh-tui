@@ -1,0 +1,27 @@
+#!/bin/bash
+set -uo pipefail
+pause() { if [[ -t 0 ]]; then printf '\n按 Enter 返回 Workbench / Press Enter to return...'; IFS= read -r _ || true; fi; }
+fail() { printf '\n[dsh-TUI] %s\n' "$*" >&2; pause; exit 1; }
+SELF=$(readlink -f -- "$0") || fail 'Cannot resolve launcher path.'
+SCRIPTS=$(cd -- "$(dirname -- "$SELF")/../scripts" && pwd -P) || fail 'Cannot locate plugin scripts.'
+source "$SCRIPTS/common.sh"
+node_ok || fail '需要 Node.js >=24.9 / Node.js >=24.9 required.'
+# Shared lock: concurrent sessions are fine; replacement is serialized.
+state_lock -s || fail 'Cannot open runtime lock.'
+if managed_ready; then
+  BIN="$RUNTIME/node_modules/.bin"
+elif global_ready; then
+  BIN="$GLOBAL_BIN"
+else
+  flock -u 9; exec 9>&-
+  "$SCRIPTS/install-runtime.sh" || fail '自动安装失败 / Installation failed. See npm output above.'
+  state_lock -s || fail 'Cannot open runtime lock.'
+  managed_ready || fail 'Runtime installation incomplete.'
+  BIN="$RUNTIME/node_modules/.bin"
+fi
+if [[ -n ${WB_DSH_TUI_WORKSPACE:-} ]]; then cd -- "$WB_DSH_TUI_WORKSPACE" || fail 'Cannot open requested workspace.'; fi
+export PATH="$BIN:$PATH"
+printf '\033[?25h\033[0m'
+"$BIN/dsh-tui" "$@" 9>&-
+status=$?
+case "$status" in 0|130|143) exit 0;; *) fail "dsh-TUI exited with status $status";; esac

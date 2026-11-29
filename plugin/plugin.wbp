@@ -1,0 +1,11 @@
+WORKBENCH_PLUGIN=1
+format=1
+id=dsh-tui
+version=1.0.5
+api_min=1
+api_max=1
+name_zh=dsh-TUI AI 助手
+name_en=dsh-TUI AI Assistant
+description_zh=DeepSeek Harness AI Agent 终端应用
+description_en=DeepSeek Harness AI Agent terminal application
+entry=bin/dsh-tui
