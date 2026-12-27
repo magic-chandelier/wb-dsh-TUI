@@ -8,9 +8,9 @@ The Workbench Source License 1.0 in the repository root applies only to Workbenc
 
 | Package | Version used by this adapter | License | Upstream |
 |---|---:|---|---|
-| `@deepseek-ai/dsh` | `0.2.2-rc.5` | MIT | <https://github.com/deepseek-ai/deepseek-harness> |
-| `@deepseek-harness-tui/dsh-tui` | `0.20.2` | MIT | <https://github.com/ccch1mneyyy/dsh-TUI> |
-| `pnpm` | `11.21.0` | MIT | <https://github.com/pnpm/pnpm> |
+| `@deepseek-ai/dsh` | `0.4.0-rc.1` | MIT | <https://github.com/deepseek-ai/deepseek-harness> |
+| `@deepseek-harness-tui/dsh-tui` | `0.22.0` | MIT | <https://github.com/ccch1mneyyy/dsh-TUI> |
+| `pnpm` | `12.31.0` | MIT | <https://github.com/pnpm/pnpm> |
 
 Copies of the upstream MIT license texts are included in [`LICENSES/`](LICENSES/) for notice convenience. The installed packages remain subject to their own upstream license terms.
 
@@ -22,7 +22,7 @@ Upstream source: <https://github.com/lhh010/dsh-ui-whale>
 
 ## Transitive npm dependencies
 
-The npm transitive dependency graph is resolved at install time by npm according to the host's npm configuration and the package metadata. This repository does not vendor those packages or commit a complete lockfile for that graph. Each installed package retains its own license and notices in the installed package metadata/files. For an installation-specific inventory, inspect the generated `package-lock.json` under the adapter-managed runtime and the `LICENSE`/`NOTICE` files of the installed packages.
+The npm dependency graph is pinned by `plugin/runtime/package-lock.json` and installed into the adapter-managed runtime at first launch. This repository does not vendor those packages. Each installed package retains its own license and notices in the installed package metadata/files. For an installation-specific inventory, inspect the bundled `package-lock.json`, the runtime `package-lock.json`, and the `LICENSE`/`NOTICE` files of the installed packages.
 
 ## Host-provided tools
 

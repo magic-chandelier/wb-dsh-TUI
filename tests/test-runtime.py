@@ -4,7 +4,9 @@ import base64, hashlib, io, json, os, pathlib, shutil, subprocess, tarfile, temp
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import unquote
 root = pathlib.Path(__file__).resolve().parents[1]
-deps = json.loads((root/'plugin/runtime/package.json').read_text())['dependencies']
+manifest = json.loads((root/'plugin/runtime/package.json').read_text())
+deps = manifest['dependencies']
+runtime_version = manifest['version']
 packages = {}
 for name, version in deps.items():
     binname = name.split('/')[-1]
@@ -34,10 +36,20 @@ with tempfile.TemporaryDirectory() as t:
     node=shutil.which('node'); (shim/'node').write_text(f'#!/bin/sh\n[ "${{1-}}" = "-e" ] && exit 0\nexec "{node}" "$@"\n'); (shim/'node').chmod(0o755)
     server=ThreadingHTTPServer(('127.0.0.1',0),Registry); threading.Thread(target=server.serve_forever,daemon=True).start()
     try:
+        # Build a fixture-compatible lockfile for the copied plugin so the real
+        # bundled-lock install path is exercised against the loopback registry.
+        plugin=tmp/'plugin'; shutil.copytree(root/'plugin', plugin)
+        port=server.server_port
+        locked={'name':'workbench-dsh-tui-runtime','version':runtime_version,'lockfileVersion':3,'requires':True,'packages':{}}
+        locked['packages']['']={'name':'workbench-dsh-tui-runtime','version':runtime_version,'dependencies':deps}
+        for idx,(name,(meta,data)) in enumerate(packages.items()):
+            integrity='sha512-'+base64.b64encode(hashlib.sha512(data).digest()).decode()
+            locked['packages']['node_modules/'+name]={'version':meta['version'],'resolved':f'http://127.0.0.1:{port}/tar/{idx}','integrity':integrity,'bin':meta['bin']}
+        (plugin/'runtime/package-lock.json').write_text(json.dumps(locked))
         env={k:v for k,v in os.environ.items() if not k.lower().startswith('npm_config_')}; env.update(HOME=str(home),XDG_DATA_HOME=str(home/'.local/share'),PATH=str(shim)+':'+os.environ['PATH'],NO_PROXY='127.0.0.1',no_proxy='127.0.0.1')
-        (home/'.npmrc').write_text(f'registry=http://127.0.0.1:{server.server_port}/\nfetch-retries=0\n')
+        (home/'.npmrc').write_text(f'registry=http://127.0.0.1:{port}/\nfetch-retries=0\n')
         target=tmp/'data'; target.mkdir(); alias=home/'.local/share/workbench'; alias.parent.mkdir(parents=True); alias.symlink_to(target)
-        install=['bash',str(root/'plugin/scripts/install-runtime.sh')]
+        install=['bash',str(plugin/'scripts/install-runtime.sh')]
         subprocess.run(install,env=env,check=True,timeout=30)
         runtime=target/'dsh-tui-runtime'; assert (runtime/'package-lock.json').is_file(); assert (runtime/'node_modules/.bin/dsh-tui').exists(); assert not (runtime/'.npm-cache').exists()
         count=len(requests); subprocess.run(install,env=env,check=True,timeout=10); assert count==len(requests)

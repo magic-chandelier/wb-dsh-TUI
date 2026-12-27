@@ -17,13 +17,11 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM HUP
 cp -- "$SCRIPTS/../runtime/package.json" "$TMP/package.json"
-# An existing lock remains useful on repair. No custom lock validation or registry policy.
+# Use the bundled lockfile only; never mix a lockfile from a different manifest.
 if [[ -f "$SCRIPTS/../runtime/package-lock.json" ]]; then
   cp -- "$SCRIPTS/../runtime/package-lock.json" "$TMP/package-lock.json"
-elif [[ -f "$RUNTIME/package-lock.json" ]]; then
-  cp -- "$RUNTIME/package-lock.json" "$TMP/package-lock.json"
 fi
-printf 'Installing DSH 0.2.2-rc.5, dsh-TUI 0.20.2, pnpm 11.21.0 and required dependencies...\n'
+printf 'Installing DSH runtime dependencies from the bundled manifest...\n'
 # Preserve user's npm configuration, registry, proxy, TLS, retry and script settings.
 # The temporary cache lives on the same filesystem as the runtime, not the root disk.
 (cd -- "$TMP"; npm install --global=false --prefix "$TMP" --cache "$TMP/.npm-cache" --omit=dev --no-audit --no-fund --package-lock=true)

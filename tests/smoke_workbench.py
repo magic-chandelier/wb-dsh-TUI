@@ -99,6 +99,8 @@ if key != b"q":
         with open(os.path.join(package, 'package.json'), 'w') as f:
             json.dump({'name':name, 'version':version,'bin':{cmd:'cli'}},f)
         packages['node_modules/'+name]={'version':version,'resolved':'https://registry.npmjs.org/'+name+'/-/pkg.tgz','integrity':'sha512-'+('A'*86)+'=='}
+    with open(os.path.join(runtime,'package.json'),'w') as f:
+        json.dump({'name':'workbench-dsh-tui-runtime','version':manifest.get('version','1.0.6'),'dependencies':manifest['dependencies']},f)
     lock = json.dumps({'lockfileVersion':3,'packages':packages}).encode()
     with open(os.path.join(runtime,'package-lock.json'),'wb') as f: f.write(lock)
     with open(os.path.join(runtime,'.workbench-lock-sha256'),'w') as f: f.write(hashlib.sha256(lock).hexdigest()+'\n')
